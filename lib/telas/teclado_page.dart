@@ -23,7 +23,6 @@ class _TecladoPageState extends State<TecladoPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-			mainAxisAlignment: MainAxisAlignment.start,
           children: [
             SizedBox(
               //   width: 200,
@@ -57,18 +56,27 @@ class _TecladoPageState extends State<TecladoPage> {
                 listenable: store,
                 builder: (context, child) {
                   return Column(
+			crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Toggle(
-                        value: store.enviarMensagemDiretamente,
-                        child: Text('Enviar mensagem diretamente'),
-                        onChanged: (b) =>
-                            store.alternarEnviarMensagemDiretamente(b),
+                      Checkbox(
+                        state: store.enviarMensagemDiretamente
+                            ? CheckboxState.checked
+                            : CheckboxState.unchecked,
+
+                        // value: ,
+                        trailing: Text('Enviar mensagem diretamente'),
+                        onChanged: (_) =>
+                            store.alternarEnviarMensagemDiretamente(),
                       ),
-                      Toggle(
-                        value: store.manterTextoDepoisDeEnviar,
-                        child: Text('Manter texto depois de enviar'),
-                        onChanged: (b) =>
-                            store.alternarManterTextoDepoisDeEnviar(b),
+                      const SizedBox(height: 12),
+
+                      Checkbox(
+                        state: store.manterTextoDepoisDeEnviar
+                            ? CheckboxState.checked
+                            : CheckboxState.unchecked,
+                        trailing: Text('Manter texto depois de enviar'),
+                        onChanged: (_) =>
+                            store.alternarManterTextoDepoisDeEnviar(),
                       ),
                       Expanded(
                         child: ScrollConfiguration(

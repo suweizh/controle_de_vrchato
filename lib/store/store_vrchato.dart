@@ -40,13 +40,13 @@ class StoreVrchato extends ChangeNotifier {
     enviarMensagem("/chatbox/typing", [b]);
   }
 
-  void alternarEnviarMensagemDiretamente(bool b) {
-    enviarMensagemDiretamente = b;
+  void alternarEnviarMensagemDiretamente() {
+    enviarMensagemDiretamente = !enviarMensagemDiretamente;
     notifyListeners();
   }
 
-  void alternarManterTextoDepoisDeEnviar(bool b) {
-    manterTextoDepoisDeEnviar = b;
+  void alternarManterTextoDepoisDeEnviar() {
+    manterTextoDepoisDeEnviar = !manterTextoDepoisDeEnviar;
     notifyListeners();
   }
 
