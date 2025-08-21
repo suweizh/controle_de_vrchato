@@ -8,7 +8,7 @@ plugins {
 android {
     namespace = "com.example.controle_de_vrchato"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -28,6 +28,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+		  ndk {
+             abiFilters += listOf("arm64-v8a")
+        }
     }
 
     buildTypes {
