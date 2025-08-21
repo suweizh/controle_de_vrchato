@@ -35,7 +35,7 @@ class _TecladoPageState extends State<TecladoPage> {
                       focusNode: foco,
                       onSubmitted: (_) => store.enviarTexto(null),
                       onChanged: (_) => store.statusDigitando(true),
-                      controller: store.controlador,
+                      controller: store.controladorMensagem,
                     ),
                   ),
                   const SizedBox(width: 12),

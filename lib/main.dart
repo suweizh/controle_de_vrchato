@@ -1,9 +1,13 @@
+import 'package:controle_de_vrchato/store/store_vrchato.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 
+import 'telas/configuracoes_page.dart';
 import 'telas/controles_page.dart';
 import 'telas/teclado_page.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await storeVrchato.inicializar();
   runApp(const MeuApp());
 }
 
@@ -36,6 +40,8 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
         return TecladoPage();
       case 1:
         return ControlesPage();
+      case 2:
+        return ConfiguracoesPage();
       default:
         return Center(child: Text('Error'));
     }

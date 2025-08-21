@@ -3,22 +3,45 @@ import 'dart:convert';
 import 'package:shadcn_flutter/shadcn_flutter.dart';
 import 'dart:io';
 import 'dart:typed_data';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class StoreVrchato extends ChangeNotifier {
-  String endereco = '127.0.0.1';
+  late String endereco;
   int porta = 9000;
-  bool enviarMensagemDiretamente = true;
   final mensagens = [];
-  final TextEditingController controlador = TextEditingController();
+  final TextEditingController controladorMensagem = TextEditingController();
+  final TextEditingController controladorIp = TextEditingController();
   final foco = FocusNode();
-  bool manterTextoDepoisDeEnviar = false;
+  late bool enviarMensagemDiretamente;
+  late bool manterTextoDepoisDeEnviar;
+  late bool usarIpLocal;
+  late final SharedPreferences prefs;
+
+  StoreVrchato();
+
+  Future<void> inicializar() async {
+    prefs = await SharedPreferences.getInstance();
+    controladorIp.text = prefs.getString('ip') ?? '127.0.0.1';
+    enviarMensagemDiretamente =
+        prefs.getBool('enviarMensagemDiretamente') ?? true;
+    manterTextoDepoisDeEnviar =
+        prefs.getBool('manterTextoDepoisDeEnviar') ?? false;
+    usarIpLocal = prefs.getBool('usarIpLocal') ?? true;
+  }
+
+  void alternarIpLocal(bool b) {
+    usarIpLocal = b;
+    prefs.setBool('usarIpLocal', b);
+    notifyListeners();
+  }
+
   void editarMensagem(String mensagem) {
-    controlador.text = mensagem;
+    controladorMensagem.text = mensagem;
     foco.requestFocus();
   }
 
   void enviarTexto(String? mensagem) async {
-    final texto = mensagem ?? controlador.text;
+    final texto = mensagem ?? controladorMensagem.text;
 
     adirMensagem(texto);
     enviarMensagem("/chatbox/input", [
@@ -27,7 +50,7 @@ class StoreVrchato extends ChangeNotifier {
     ]);
     statusDigitando(false);
     if (!manterTextoDepoisDeEnviar) {
-      controlador.clear();
+      controladorMensagem.clear();
     }
   }
 
@@ -42,17 +65,26 @@ class StoreVrchato extends ChangeNotifier {
 
   void alternarEnviarMensagemDiretamente() {
     enviarMensagemDiretamente = !enviarMensagemDiretamente;
+    prefs.setBool('enviarMensagemDiretamente', enviarMensagemDiretamente);
     notifyListeners();
   }
 
   void alternarManterTextoDepoisDeEnviar() {
     manterTextoDepoisDeEnviar = !manterTextoDepoisDeEnviar;
+    prefs.setBool('manterTextoDepoisDeEnviar', manterTextoDepoisDeEnviar);
+
     notifyListeners();
+  }
+
+  void guardarIp(String ip) {
+    prefs.setString('ip', ip);
   }
 
   /// Método genérico de envio OSC
   Future<void> enviarMensagem(String caminho, List<dynamic> argumentos) async {
-    final destino = InternetAddress(endereco);
+    final destino = InternetAddress(
+      usarIpLocal ? '127.0.0.1' : controladorIp.text,
+    );
     final socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
 
     final mensagem = _montarMensagem(caminho, argumentos);
